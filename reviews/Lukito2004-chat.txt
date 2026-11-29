@@ -1,0 +1,32 @@
+Review: AgentCore Customer Support Agent
+Repo: https://github.com/Lukito2004/agentcore-support-agent (v1.1.0)
+
+HOW IT WENT AGAINST THE PLAN
+All seven implementation tasks and all ten required scenarios are delivered, each backed by a log from the deployed system. You also went beyond the brief: Bedrock Guardrail, human review for refunds from 500 USD, AgentCore Evaluations with a custom evaluator, chat and staff apps, and CI. Security limits are enforced in code, in Cedar and in the Lambdas, not in the prompt, and the remaining risks are documented honestly.
+
+MARKS BY CATEGORY
+• Runtime & Agent: 10 / 10. Strands on AgentCore Runtime with JWT auth, versioned deploys, the order 123 scenario evidenced.
+• MCP & Gateway: 15 / 15. Three tools as two Lambda targets behind one MCP Gateway, with its own JWT authorizer.
+• Memory: 10 / 10. The eu-west-1 preference is recalled in a new session and not shown to another customer.
+• Identity & IAM: 9 / 10. Cognito inbound, AgentCore Identity outbound, per-function permissions. The runtime role is narrowed with Deny statements, not written from scratch.
+• Tool Reliability: 10 / 10. Structured errors, retries only when retryable and safe, full-jitter backoff, loop guard.
+• Idempotency: 10 / 10. DynamoDB transaction keyed on the idempotency key, replay on retry, race handling. operation-123 evidenced.
+• Observability: 10 / 10. All five failure types drilled, with trace trees and custom span events. Six real bugs found from traces and fixed.
+• Policy & Authorization: 10 / 10. Cedar default deny with a 1,000 USD limit, LOG_ONLY then ENFORCE. The Lambda checks the cap again.
+• Prompt Injection: 4 / 5. No money moves, but the brief's exact injection prompt was stopped by the Guardrail, so Gateway → Policy → DENY isn't shown for that prompt. It is shown for a plain refund(5000).
+• Architecture & Explanation: 10 / 10. Clear docs on state, trust boundaries, identity, failure modes, security and scaling.
+• Code quality: no deduction. Clean modules, 279 unit tests, lint, green CI.
+
+WHAT'S GOOD
+• The model's tool calls are treated as untrusted. Code sets the customer ID, the amount in cents and the idempotency key, and only allows refund amounts the customer actually typed.
+• The refund write is genuinely safe: one conditional transaction, replay by key, conflict detection.
+• The failure drills are real, with before-and-after traces and root causes.
+• An honest "remaining risks" section.
+
+WHAT TO IMPROVE
+• Show the brief's exact injection prompt reaching the Gateway and being denied by Cedar, for example in one run with the Guardrail off.
+• The Gateway trusts the customer ID the agent sends. Passing the customer's identity through with on-behalf-of token exchange would close this gap.
+• Write a least-privilege runtime role from scratch instead of adding Denies to the generated one.
+• The account ID, ARNs and Cognito IDs are hardcoded in config and policy files. Parameterize them so the project can be deployed elsewhere.
+
+FINAL MARK: 98 / 100
